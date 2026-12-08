@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 
 import StatusOrb     from './StatusOrb.jsx'
 import StateDevPanel from './StateDevPanel.jsx'
-import OrbitalClock  from './OrbitalClock.jsx'
 
 import {
   useFSAI,
@@ -130,14 +129,7 @@ export default function App() {
       {/* ═════════════════════════════════════════════════════
           FSAI STAGE
           ─────────────────────────────────────────────────────
-          Single positioning layer.  Every child uses:
-
-            left: var(--clock-x)
-            top:  var(--clock-y)
-            transform: translate(-50%,-50%) translate(--x, --y)
-
-          So all elements share the same origin (clock centre).
-          Clock offset = (0,0).  Modules are offset from it.
+          Shared positioning layer for the FSAI module system.
           ===================================================== */}
 
       <main
@@ -147,11 +139,6 @@ export default function App() {
         ].join(' ')}
         aria-label="FSAI module stage"
       >
-
-        {/* ── Orbital Clock — origin anchor ─────────────────── */}
-        <div className="fsai-node fsai-node--clock">
-          <OrbitalClock />
-        </div>
 
         {/* ── Module widgets ────────────────────────────────── */}
         {MODULES.map(mod => (

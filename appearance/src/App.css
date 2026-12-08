@@ -1375,49 +1375,37 @@
 
 
 /* =========================================================
-   FSAI STAGE  —  geometric coordinate system
+   FSAI STAGE  —  module placement shell
    ─────────────────────────────────────────────────────────
-   Every child uses the same anchor formula:
-
-     left:      var(--clock-x)
-     top:       var(--clock-y)
-     transform: translate(-50%, -50%)
-                translate(var(--x), var(--y))
-
-   The clock lives at (0, 0) — i.e. exactly at
-   (--clock-x, --clock-y) = (50%, 50%).
-
-   All module offsets are expressed relative to that origin,
-   so the entire constellation can be re-centred by changing
-   --clock-x and --clock-y alone.
-
-   --stage-scale lets the whole field shrink on narrow windows
-   without changing any individual offset value.
+   This is a generic positioning container for FSAI widgets and
+   status elements.
    ========================================================= */
 
 .fsai-stage {
-  /* Custom property origin — tune here only */
-  --clock-x:     50%;
-  --clock-y:     50%;
-
-  /* Scale factor applied via scale() on each .fsai-node so
-     the full constellation stays centred and proportional */
+  --stage-x: 50%;
+  --stage-y: 50%;
+  --orbit-r: 245px;
+  --widget-w: 220px;
+  --widget-h: 150px;
+  --gap: 36px;
   --stage-scale: 1;
+
+  --reach-x: calc(var(--orbit-r) + var(--gap) + var(--widget-w) / 2);
+  --reach-y: calc(var(--orbit-r) + var(--gap) + var(--widget-h) / 2);
+  --mid-up: calc(var(--orbit-r) * -0.33);
+  --mid-dn: calc(var(--orbit-r) * 0.55);
 
   position: absolute;
   inset: 0;
   z-index: 10;
-  /* perspective keeps the 3-D widget tilts */
   perspective: 1600px;
   overflow: hidden;
 }
 
-/* Every positioned node (clock + all widgets) */
 .fsai-node {
   position: absolute;
-  left: var(--clock-x);
-  top:  var(--clock-y);
-  /* default offset = clock centre; overridden per-node below */
+  left: var(--stage-x);
+  top:  var(--stage-y);
   --x: 0px;
   --y: 0px;
   transform:
@@ -1430,59 +1418,6 @@
     opacity      0.5s ease,
     border-color 0.5s ease,
     box-shadow   0.5s ease;
-}
-
-
-/* =========================================================
-   CLOCK NODE  —  origin (0, 0)
-   ========================================================= */
-
-.fsai-node--clock {
-  --x: 0px;
-  --y: 0px;
-  /* clock is behind modules in the tilt stack */
-  z-index: 1;
-}
-
-
-/* =========================================================
-   MODULE WIDGET OFFSETS  —  relative to clock centre
-   ─────────────────────────────────────────────────────────
-   Geometry reference:
-     --clock-r   : outer orbit radius  (490px ÷ 2 = 245px)
-     --widget-w  : widget width        (220px)
-     --widget-h  : widget height       (150px)
-     --gap       : clear space between orbit edge and widget (36px)
-
-   Horizontal reach to widget centre:
-     --reach-x = --clock-r + --gap + (--widget-w / 2)
-               =    245    +  36   +     110           = 391px
-
-   Vertical reach to widget centre (below) for Wardrobe:
-     --reach-y = --clock-r + --gap + (--widget-h / 2)
-               =    245    +  36   +      75           = 356px
-
-   Layout (x, y from clock centre):
-     Brain    = (–reach-x,  –clock-r × 0.33)  mid-left,  upper-middle
-     Vision   = (+reach-x,  –clock-r × 0.33)  mid-right, symmetric with Brain
-     Memory   = (–reach-x,  +clock-r × 0.55)  lower-left
-     Stylist  = (+reach-x,  +clock-r × 0.55)  lower-right, symmetric with Memory
-     Wardrobe = (0,         +reach-y        )  centred below clock
-
-   To adjust spacing: change --gap only. All five positions update.
-   ========================================================= */
-
-.fsai-stage {
-  --clock-r:  245px;   /* half of the 490px outer orbit diameter   */
-  --widget-w: 220px;   /* module-widget width                       */
-  --widget-h: 150px;   /* module-widget height                      */
-  --gap:       36px;   /* clear space between orbit edge and widget */
-
-  /* Derived — do not edit directly */
-  --reach-x: calc(var(--clock-r) + var(--gap) + var(--widget-w) / 2);  /* 391px */
-  --reach-y: calc(var(--clock-r) + var(--gap) + var(--widget-h) / 2);  /* 356px */
-  --mid-up:  calc(var(--clock-r) * -0.33);   /* –81px  — upper-middle band  */
-  --mid-dn:  calc(var(--clock-r) *  0.55);   /* +135px — lower-middle band  */
 }
 
 .module-widget--brain    { --x: calc(-1 * var(--reach-x)); --y: var(--mid-up); }
@@ -1592,16 +1527,16 @@
 
 
 /* =========================================================
-   STATE LABEL  —  below the clock, floated
+   STATE LABEL
    ========================================================= */
 
 .stage-state-label {
   position: absolute;
-  left: var(--clock-x);
-  top:  var(--clock-y);
+  left: var(--stage-x);
+  top:  var(--stage-y);
   transform:
     translate(-50%, -50%)
-    translate(0px, 290px)      /* just below the outer ring */
+    translate(0px, 290px)
     scale(var(--stage-scale));
   display: flex;
   align-items: center;
@@ -1794,8 +1729,8 @@
 
 .appearance-processing {
   position: absolute;
-  left: var(--clock-x, 50%);
-  top:  var(--clock-y, 50%);
+  left: var(--stage-x, 50%);
+  top:  var(--stage-y, 50%);
   transform:
     translate(-50%, -50%)
     translate(0px, 310px)
@@ -1932,8 +1867,6 @@
   opacity: 1;
 }
 
-/* Clock fades in first as the hero element */
-.appearance--mounted .fsai-node--clock         { transition-delay: 0.05s; }
 /* Modules stagger in afterward */
 .appearance--mounted .module-widget--brain     { transition-delay: 0.15s; }
 .appearance--mounted .module-widget--vision    { transition-delay: 0.20s; }
